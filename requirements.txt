@@ -1,0 +1,17 @@
+# MCP Framework
+mcp
+fastmcp
+
+# iCalendar parsing
+icalendar
+python-dateutil
+
+# HTTP requests for iCal fetching
+requests
+httpx
+
+# Data validation
+pydantic
+
+# Utilities
+python-dotenv

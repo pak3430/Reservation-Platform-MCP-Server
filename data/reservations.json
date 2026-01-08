@@ -1,0 +1,98 @@
+[
+  {
+    "id": "airbnb_001",
+    "platform": "airbnb",
+    "customer_name": "김철수",
+    "customer_phone": "010-1234-5678",
+    "start_time": "2026-01-01T14:00:00",
+    "end_time": "2026-01-01T18:00:00",
+    "price": 80000.0,
+    "status": "confirmed",
+    "notes": null,
+    "created_at": "2026-01-01T22:02:02.718244"
+  },
+  {
+    "id": "naver_001",
+    "platform": "naver",
+    "customer_name": "이영희",
+    "customer_phone": "010-2345-6789",
+    "start_time": "2026-01-01T19:00:00",
+    "end_time": "2026-01-01T22:00:00",
+    "price": 60000.0,
+    "status": "confirmed",
+    "notes": null,
+    "created_at": "2026-01-01T22:02:02.718251"
+  },
+  {
+    "id": "spacecloud_001",
+    "platform": "spacecloud",
+    "customer_name": "박민수",
+    "customer_phone": "010-3456-7890",
+    "start_time": "2026-01-02T10:00:00",
+    "end_time": "2026-01-02T14:00:00",
+    "price": 70000.0,
+    "status": "confirmed",
+    "notes": null,
+    "created_at": "2026-01-01T22:02:02.718255"
+  },
+  {
+    "id": "kakao_001",
+    "platform": "kakao",
+    "customer_name": "정수진",
+    "customer_phone": "010-4567-8901",
+    "start_time": "2026-01-02T15:00:00",
+    "end_time": "2026-01-02T19:00:00",
+    "price": 75000.0,
+    "status": "confirmed",
+    "notes": null,
+    "created_at": "2026-01-01T22:02:02.718258"
+  },
+  {
+    "id": "yanolja_001",
+    "platform": "yanolja",
+    "customer_name": "최동욱",
+    "customer_phone": "010-5678-9012",
+    "start_time": "2026-01-04T13:00:00",
+    "end_time": "2026-01-04T17:00:00",
+    "price": 85000.0,
+    "status": "confirmed",
+    "notes": null,
+    "created_at": "2026-01-01T22:02:02.718261"
+  },
+  {
+    "id": "airbnb_002",
+    "platform": "airbnb",
+    "customer_name": "강혜진",
+    "customer_phone": "010-6789-0123",
+    "start_time": "2026-01-06T11:00:00",
+    "end_time": "2026-01-06T15:00:00",
+    "price": 90000.0,
+    "status": "confirmed",
+    "notes": null,
+    "created_at": "2026-01-01T22:02:02.718263"
+  },
+  {
+    "id": "naver_002",
+    "platform": "naver",
+    "customer_name": "윤서연",
+    "customer_phone": "010-7890-1234",
+    "start_time": "2026-01-08T16:00:00",
+    "end_time": "2026-01-08T20:00:00",
+    "price": 65000.0,
+    "status": "confirmed",
+    "notes": null,
+    "created_at": "2026-01-01T22:02:02.718266"
+  },
+  {
+    "id": "airbnb_003",
+    "platform": "airbnb",
+    "customer_name": "한지민",
+    "customer_phone": "010-8901-2345",
+    "start_time": "2025-12-30T10:00:00",
+    "end_time": "2025-12-30T14:00:00",
+    "price": 70000.0,
+    "status": "noshow",
+    "notes": null,
+    "created_at": "2026-01-01T22:02:02.718270"
+  }
+]

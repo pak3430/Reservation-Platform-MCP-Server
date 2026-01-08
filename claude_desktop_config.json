@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "reservation-platform": {
+      "command": "python",
+      "args": [
+        "-m",
+        "src.server"
+      ],
+      "cwd": "/home/pak3430/Workspace/PlayMCP",
+      "env": {
+        "PYTHONPATH": "/home/pak3430/Workspace/PlayMCP",
+        "PATH": "/home/pak3430/Workspace/PlayMCP/venv/bin:${PATH}"
+      }
+    }
+  }
+}

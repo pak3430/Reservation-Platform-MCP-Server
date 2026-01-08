@@ -1,0 +1,20 @@
+[project]
+name = "reservation-platform-mcp"
+version = "0.1.0"
+description = "통합 예약 플랫폼 관리 MCP 서버"
+authors = [{name = "pak3430"}]
+requires-python = ">=3.12"
+dependencies = [
+    "mcp",
+    "fastmcp",
+    "icalendar",
+    "python-dateutil",
+    "requests",
+    "httpx",
+    "pydantic",
+    "python-dotenv",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

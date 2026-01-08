@@ -1,0 +1,27 @@
+[
+  {
+    "platform": "airbnb",
+    "fee_rate": 0.15,
+    "enabled": true
+  },
+  {
+    "platform": "spacecloud",
+    "fee_rate": 0.1,
+    "enabled": true
+  },
+  {
+    "platform": "naver",
+    "fee_rate": 0.05,
+    "enabled": true
+  },
+  {
+    "platform": "yanolja",
+    "fee_rate": 0.12,
+    "enabled": true
+  },
+  {
+    "platform": "kakao",
+    "fee_rate": 0.08,
+    "enabled": true
+  }
+]

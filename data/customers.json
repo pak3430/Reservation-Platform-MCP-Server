@@ -1,0 +1,18 @@
+{
+  "010-8901-2345": {
+    "phone": "010-8901-2345",
+    "name": "한지민",
+    "is_blacklisted": false,
+    "noshow_count": 1,
+    "total_reservations": 3,
+    "notes": "노쇼 이력 1회"
+  },
+  "010-9999-8888": {
+    "phone": "010-9999-8888",
+    "name": "블랙리스트고객",
+    "is_blacklisted": true,
+    "noshow_count": 3,
+    "total_reservations": 5,
+    "notes": "노쇼 3회로 블랙리스트 등록"
+  }
+}
