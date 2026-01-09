@@ -79,6 +79,28 @@ class Storage:
             self._reservations_cache.append(reservation.model_dump(mode='json'))
             self._save_json(self.reservations_file, self._reservations_cache)
 
+    def clear_platform_reservations(self, platform: Platform):
+        """특정 플랫폼의 모든 예약 삭제 (동기화 전 사용)"""
+        with self._lock:
+            self._reservations_cache = [
+                r for r in self._reservations_cache
+                if r.get('platform') != platform
+            ]
+            self._save_json(self.reservations_file, self._reservations_cache)
+
+    def sync_platform_reservations(self, platform: Platform, reservations: List[Reservation]):
+        """특정 플랫폼의 예약을 새로운 데이터로 완전히 교체 (동기화용)"""
+        with self._lock:
+            # 기존 플랫폼 예약 삭제
+            self._reservations_cache = [
+                r for r in self._reservations_cache
+                if r.get('platform') != platform
+            ]
+            # 새 예약 추가
+            for reservation in reservations:
+                self._reservations_cache.append(reservation.model_dump(mode='json'))
+            self._save_json(self.reservations_file, self._reservations_cache)
+
     def get_reservations_by_date(self, target_date: date) -> List[Reservation]:
         """특정 날짜의 예약 조회"""
         all_reservations = self.get_all_reservations()

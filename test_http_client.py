@@ -9,7 +9,7 @@ from mcp.client.sse import sse_client
 async def test_http_mcp():
     """HTTP MCP 서버를 테스트합니다"""
 
-    server_url = "http://localhost:8000/mcp"
+    server_url = "https://reservation-platform-mcp-server-production.up.railway.app/mcp"
 
     print(f"🔗 Connecting to MCP server: {server_url}\n")
 

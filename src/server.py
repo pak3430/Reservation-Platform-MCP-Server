@@ -1,18 +1,29 @@
 """예약 플랫폼 통합 관리 MCP 서버"""
 
+import os
+import asyncio
+import threading
 from datetime import datetime, date, timedelta
 from typing import List, Optional
 from fastmcp import FastMCP
+from dotenv import load_dotenv
 
 from .models import Reservation, Customer, Platform, RevenueData
 from .storage import Storage
 from .ical_parser import ICalParser
+
+# 환경 변수 로드
+load_dotenv()
 
 # MCP 서버 초기화
 mcp = FastMCP("reservation-platform-mcp")
 
 # 저장소 초기화
 storage = Storage()
+
+# 동기화 설정
+ICAL_SYNC_ENABLED = os.getenv("ICAL_SYNC_ENABLED", "true").lower() == "true"
+ICAL_SYNC_INTERVAL = int(os.getenv("ICAL_SYNC_INTERVAL", "3600"))  # 기본 1시간
 
 
 # ===== 예약 조회 Tools =====
@@ -472,9 +483,8 @@ def sync_platform_ical(platform: str, ical_url: str) -> str:
     try:
         reservations = ICalParser.sync_platform(platform, ical_url)
 
-        # 기존 예약 삭제 후 새로 추가 (간단한 구현)
-        for r in reservations:
-            storage.add_reservation(r)
+        # 기존 플랫폼 예약을 삭제하고 새로운 예약으로 교체
+        storage.sync_platform_reservations(platform, reservations)
 
         # 플랫폼 설정 업데이트
         config = storage.get_platform_config(platform)
@@ -488,18 +498,103 @@ def sync_platform_ical(platform: str, ical_url: str) -> str:
         return f"❌ 동기화 실패: {str(e)}"
 
 
-if __name__ == "__main__":
-    import os
+# ===== 자동 동기화 함수 =====
 
+def sync_all_platforms():
+    """모든 플랫폼의 iCal을 동기화합니다"""
+    platforms = {
+        "airbnb": os.getenv("AIRBNB_ICAL_URL"),
+        "spacecloud": os.getenv("SPACECLOUD_ICAL_URL"),
+        "naver": os.getenv("NAVER_ICAL_URL"),
+        "yanolja": os.getenv("YANOLJA_ICAL_URL"),
+        "kakao": os.getenv("KAKAO_ICAL_URL"),
+    }
+
+    synced_count = 0
+    total_reservations = 0
+
+    for platform, ical_url in platforms.items():
+        if ical_url and ical_url.strip():
+            try:
+                print(f"🔄 Syncing {platform}...")
+                reservations = ICalParser.sync_platform(platform, ical_url)
+                storage.sync_platform_reservations(platform, reservations)
+
+                # 플랫폼 설정 업데이트
+                config = storage.get_platform_config(platform)
+                if config:
+                    config.ical_url = ical_url
+                    storage.update_platform_config(config)
+
+                print(f"✅ {platform}: {len(reservations)}건 동기화 완료")
+                synced_count += 1
+                total_reservations += len(reservations)
+            except Exception as e:
+                print(f"❌ {platform} 동기화 실패: {e}")
+
+    if synced_count > 0:
+        print(f"\n✅ 총 {synced_count}개 플랫폼에서 {total_reservations}건의 예약을 동기화했습니다.")
+    else:
+        print("\n⚠️  iCal URL이 설정된 플랫폼이 없습니다. .env 파일을 확인해주세요.")
+
+    return synced_count, total_reservations
+
+
+def background_sync_task():
+    """백그라운드에서 정기적으로 동기화를 수행합니다"""
+    import time
+
+    while True:
+        try:
+            print(f"\n{'='*60}")
+            print(f"🔄 자동 동기화 시작 ({datetime.now().strftime('%Y-%m-%d %H:%M:%S')})")
+            print(f"{'='*60}")
+            sync_all_platforms()
+            print(f"\n⏰ 다음 동기화까지 {ICAL_SYNC_INTERVAL}초 대기...")
+            print(f"{'='*60}\n")
+        except Exception as e:
+            print(f"❌ 자동 동기화 오류: {e}")
+
+        time.sleep(ICAL_SYNC_INTERVAL)
+
+
+def start_background_sync():
+    """백그라운드 동기화 스레드 시작"""
+    if ICAL_SYNC_ENABLED:
+        print("\n🚀 백그라운드 자동 동기화 활성화")
+        print(f"   동기화 주기: {ICAL_SYNC_INTERVAL}초 ({ICAL_SYNC_INTERVAL // 60}분)")
+
+        # 초기 동기화
+        print("\n📥 초기 동기화 수행 중...")
+        sync_all_platforms()
+
+        # 백그라운드 스레드 시작
+        sync_thread = threading.Thread(target=background_sync_task, daemon=True)
+        sync_thread.start()
+        print("✅ 백그라운드 동기화 스레드 시작됨\n")
+    else:
+        print("\n⚠️  자동 동기화가 비활성화되어 있습니다.")
+        print("   활성화하려면 .env에서 ICAL_SYNC_ENABLED=true로 설정하세요.\n")
+
+
+if __name__ == "__main__":
     # 환경 변수에서 포트 읽기 (기본값: 8000)
     port = int(os.environ.get("PORT", 8000))
 
     # Transport 선택 (기본값: stdio, 환경 변수로 변경 가능)
     transport = os.environ.get("TRANSPORT", "stdio")
 
+    print("=" * 70)
+    print("🎯 예약 플랫폼 통합 관리 MCP 서버")
+    print("=" * 70)
+
+    # 백그라운드 동기화 시작
+    start_background_sync()
+
     if transport == "http":
         # HTTP transport (Remote MCP 서버용)
-        print(f"🚀 Starting Remote MCP Server on http://0.0.0.0:{port}/mcp")
+        print(f"\n🚀 Starting Remote MCP Server on http://0.0.0.0:{port}/mcp")
+        print("=" * 70 + "\n")
         mcp.run(
             transport="http",
             host="0.0.0.0",
@@ -508,9 +603,11 @@ if __name__ == "__main__":
         )
     elif transport == "sse":
         # SSE transport (레거시 지원)
-        print(f"🚀 Starting SSE MCP Server on http://0.0.0.0:{port}/sse")
+        print(f"\n🚀 Starting SSE MCP Server on http://0.0.0.0:{port}/sse")
+        print("=" * 70 + "\n")
         mcp.run(transport="sse", host="0.0.0.0", port=port)
     else:
         # STDIO transport (로컬 개발용, 기본값)
-        print("🚀 Starting Local MCP Server (STDIO)")
+        print("\n🚀 Starting Local MCP Server (STDIO)")
+        print("=" * 70 + "\n")
         mcp.run()
